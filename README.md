@@ -34,3 +34,47 @@ await shiplico.orders.send('1001', { reference: 'CMD-1001' });
 
 The container also gives the class `Shiplico` of the SDK. The [SDK](https://github.com/Shiplico/shiplico-sdk-typescript) describes each call.
 
+## Webhooks
+
+The package adds the route `/shiplico/webhook`. In Shiplico, open **Webhooks** and add the address `https://<your application>/shiplico/webhook`. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`. Without the secret, every message is refused.
+
+If your application uses the CSRF guard of `@adonisjs/shield`, exclude the route in `config/shield.ts`:
+
+```ts
+csrf: {
+  enabled: true,
+  exceptRoutes: ['/shiplico/webhook'],
+}
+```
+
+Then listen to an event in `start/events.ts`:
+
+```ts
+import emitter from '@adonisjs/core/services/emitter';
+
+emitter.on('shiplico:label.created', async ({ data }) => {
+    // data.order.id, data.trackingNumber
+});
+```
+
+The types are `label.created`, `label.refused`, `label.cancelled`, `return.created`, `batch.completed` and `ping`. The event `shiplico:event` comes for all of them.
+
+Shiplico waits 5 seconds for the answer, so put long work in a queue. When a listener fails, the answer is an error and Shiplico sends the message again, for almost six hours. After a success, a repeat of the message is ignored for one day.
+
+When `simulated` is `true` in the data, the label is a specimen: do not send its number to the buyer.
+
+If your application calls `emitter.onError()`, AdonisJS gives the errors of the listeners to that function. Shiplico then sees a success and does not send the message again.
+
+The memory of the process keeps the messages by default. If your application has several processes, give a store that they share:
+
+```ts
+import type { WebhookStore } from '@shiplico/adonisjs';
+
+const store: WebhookStore = {
+    has: async (id) => (await redis.exists(`shiplico:${id}`)) === 1,
+    add: (id) => redis.set(`shiplico:${id}`, 1, 'EX', 86400),
+};
+```
+
+Give it in the option `webhook.store` of `config/shiplico.ts`.
+
