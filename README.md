@@ -99,3 +99,6 @@ git push
 
 GitHub runs the tests, chooses the number from the commits, writes the changelog and creates the release. It also publishes the package on npm.
 
+## License
+
+The package is available under the [MIT License](LICENSE).
