@@ -6,6 +6,8 @@
         "shiplico",
         "adonisjs",
         "shipping",
+        "checkout",
+        "carriers",
         "labels",
         "tracking",
         "webhook"

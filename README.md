@@ -3,7 +3,12 @@
 [![CI](https://github.com/Shiplico/shiplico-adonisjs/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-adonisjs/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Shiplico/shiplico-adonisjs)](LICENSE)
 
-This package gives the client of the [Shiplico TypeScript SDK](https://github.com/Shiplico/shiplico-sdk-typescript) to an AdonisJS application. It also receives the webhooks of Shiplico and turns them into events.
+This package gives the client of the [Shiplico TypeScript SDK](https://github.com/Shiplico/shiplico-sdk-typescript) to an AdonisJS application. It covers the two parts of a delivery:
+
+- **At the checkout**: your buyers see the carriers of the shop, with the delay and the price for their address.
+- **After the payment**: Shiplico gets the order, checks the address and makes the label.
+
+The package also receives the webhooks of Shiplico and turns them into events.
 
 The API cannot create a label: a person confirms each batch in Shiplico.
 
@@ -33,6 +38,34 @@ await shiplico.orders.send('1001', { reference: 'CMD-1001' });
 ```
 
 The container also gives the class `Shiplico` of the SDK. The [SDK](https://github.com/Shiplico/shiplico-sdk-typescript) describes each call.
+
+### Checkout
+
+The merchant chooses the delivery modes, their countries and their prices under **Delivery modes** in Shiplico. Your checkout shows the ones that go to the buyer. The weight is in grams, and the amounts are in cents.
+
+```ts
+import { deliveryModes } from '@shiplico/adonisjs/services/main';
+import { priceOf } from '@shiplico/sdk';
+
+router.post('/checkout/delivery', async ({ request }) => {
+    const cart = await request.validateUsing(cartValidator); // country, postalCode, weight and goods
+
+    return (await deliveryModes.list())
+        .map((mode) => ({
+            name: mode.name,
+            carrier: mode.carrierName,
+            delay: mode.description,
+            price: priceOf(mode, cart),
+        }))
+        .filter((offer) => offer.price !== null);
+});
+```
+
+`priceOf()` gives `null` when the mode does not go to the country, or when the cart is too heavy. The price is 0 when the goods reach the amount of the free delivery. Show only the modes in the currency of the cart. The price does not include the customs duties of the destination country.
+
+The memory of the process keeps a copy for ten minutes, so the checkout does not wait for the API. When the API does not answer, the checkout keeps the old modes. The package reads the modes again when the [webhook](#webhooks) `delivery_modes.updated` arrives.
+
+When the buyer pays, send the `name` of the mode in the field `deliveryMode` of the order: Shiplico then knows the carrier and the service of the label.
 
 ### Pickup points
 
@@ -74,7 +107,7 @@ emitter.on('shiplico:label.created', async ({ data }) => {
 });
 ```
 
-The types are `label.created`, `label.refused`, `label.cancelled`, `return.created`, `batch.completed` and `ping`. The event `shiplico:event` comes for all of them.
+The types are `label.created`, `label.refused`, `label.cancelled`, `return.created`, `batch.completed`, `delivery_modes.updated` and `ping`. The event `shiplico:event` comes for all of them.
 
 Shiplico waits 5 seconds for the answer, so put long work in a queue. When a listener fails, the answer is an error and Shiplico sends the message again, for almost six hours. After a success, a repeat of the message is ignored for one day.
 
