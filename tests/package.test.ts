@@ -79,3 +79,17 @@ test('a message reaches the listeners once', async () => {
     await receive({ id: 'msg_2' });
     expect(calls).toHaveLength(4);
 });
+
+test('a message comes back after a failure', async () => {
+    const emitter = await start();
+    let calls = 0;
+    emitter.on('shiplico:label.created', async () => {
+        if (++calls === 1) {
+            throw new Error('The listener fails.');
+        }
+    });
+
+    expect(await receive()).toBe(500);
+    expect(await receive()).toBe(204);
+    expect(calls).toBe(2);
+});
