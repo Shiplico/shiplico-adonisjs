@@ -93,3 +93,12 @@ test('a message comes back after a failure', async () => {
     expect(await receive()).toBe(204);
     expect(calls).toBe(2);
 });
+
+test('a bad signature is refused', async () => {
+    const emitter = await start();
+    const listener = vi.fn();
+    emitter.on('shiplico:event', listener);
+
+    expect(await receive({ secret: 'whsec_c2VjcmV0' })).toBe(401);
+    expect(listener).not.toHaveBeenCalled();
+});
