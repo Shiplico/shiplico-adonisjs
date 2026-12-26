@@ -1,0 +1,13 @@
+{{{
+  exports({ to: app.configPath('shiplico.ts') })
+}}}
+import env from '#start/env'
+import { defineConfig } from '@shiplico/adonisjs'
+
+export default defineConfig({
+  apiKey: env.get('SHIPLICO_KEY'),
+
+  webhook: {
+    secret: env.get('SHIPLICO_WEBHOOK_SECRET'),
+  },
+})
