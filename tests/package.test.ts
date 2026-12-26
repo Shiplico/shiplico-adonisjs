@@ -102,3 +102,9 @@ test('a bad signature is refused', async () => {
     expect(await receive({ secret: 'whsec_c2VjcmV0' })).toBe(401);
     expect(listener).not.toHaveBeenCalled();
 });
+
+test('the route can be removed', async () => {
+    await start({ webhook: { path: false } });
+
+    expect(await receive()).toBe(404);
+});
