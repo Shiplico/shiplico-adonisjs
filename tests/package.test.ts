@@ -66,6 +66,16 @@ async function receive({ id = 'msg_1', secret = SECRET } = {}) {
     return response.status;
 }
 
+test('the container gives the client', async () => {
+    const send = vi.fn<typeof fetch>(async () => Response.json({ member: [], totalItems: 0 }));
+    await start({ fetch: send });
+
+    await (await app.container.make(Shiplico)).orders.list();
+
+    expect(String(send.mock.calls[0]![0])).toContain('https://api.shiplico.com/orders');
+    expect((await import('../services/main.js')).default).toBe(await app.container.make(Shiplico));
+});
+
 test('a message reaches the listeners once', async () => {
     const emitter = await start();
     const calls: string[] = [];
