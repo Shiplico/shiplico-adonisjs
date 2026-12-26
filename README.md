@@ -13,3 +13,14 @@ The API cannot create a label: a person confirms each batch in Shiplico.
 - Node.js 24 or later
 - A Shiplico plan that includes the API: Pro, Business or Scale
 
+## Installation
+
+```bash
+npm install @shiplico/adonisjs @shiplico/sdk
+node ace configure @shiplico/adonisjs
+```
+
+The second command creates `config/shiplico.ts`, adds the provider and declares the variables.
+
+Create a key under **API keys** in Shiplico. Keep it on your server: it opens the whole shop. Put it in `SHIPLICO_KEY`.
+
