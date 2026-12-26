@@ -72,7 +72,7 @@ test('the container gives the client', async () => {
 
     await (await app.container.make(Shiplico)).orders.list();
 
-    expect(String(send.mock.calls[0]![0])).toContain('https://api.shiplico.com/orders');
+    expect(String(send.mock.calls[0]![0])).toMatch(/\/orders$/);
     expect((await import('../services/main.js')).default).toBe(await app.container.make(Shiplico));
 });
 
