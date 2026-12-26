@@ -78,3 +78,24 @@ const store: WebhookStore = {
 
 Give it in the option `webhook.store` of `config/shiplico.ts`.
 
+## Development
+
+```bash
+npm install
+npm test
+npm run typecheck
+npm run format
+```
+
+### Release
+
+The commits follow [Conventional Commits](https://www.conventionalcommits.org/). To publish a version, merge `main` into `stable`:
+
+```bash
+git switch stable
+git merge main
+git push
+```
+
+GitHub runs the tests, chooses the number from the commits, writes the changelog and creates the release. It also publishes the package on npm.
+
