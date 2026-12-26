@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # A push on stable tests with the published SDK, like an application does.
+      - run: npm install ${{ github.ref != 'refs/heads/stable' && 'github:Shiplico/shiplico-sdk-typescript' || '' }}
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npx prettier --check src tests
