@@ -1,0 +1,74 @@
+{
+    "name": "@shiplico/adonisjs",
+    "version": "0.1.0",
+    "description": "AdonisJS package for the Shiplico API and its webhooks",
+    "keywords": [
+        "shiplico",
+        "adonisjs",
+        "shipping",
+        "labels",
+        "tracking",
+        "webhook"
+    ],
+    "license": "MIT",
+    "author": "Shiplico",
+    "homepage": "https://github.com/Shiplico/shiplico-adonisjs#readme",
+    "bugs": "https://github.com/Shiplico/shiplico-adonisjs/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Shiplico/shiplico-adonisjs.git"
+    },
+    "type": "module",
+    "engines": {
+        "node": ">=24"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./shiplico_provider": {
+            "types": "./dist/providers/shiplico_provider.d.ts",
+            "default": "./dist/providers/shiplico_provider.js"
+        },
+        "./services/main": {
+            "types": "./dist/services/main.d.ts",
+            "default": "./dist/services/main.js"
+        },
+        "./types": {
+            "types": "./dist/src/types.d.ts",
+            "default": "./dist/src/types.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json && cp -R stubs dist/",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "prepare": "npm run build",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@shiplico/sdk": "^0.1.0"
+    },
+    "peerDependencies": {
+        "@adonisjs/core": "^7.0.0"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "devDependencies": {
+        "@adonisjs/assembler": "^8.6.2",
+        "@adonisjs/core": "^7.7.2",
+        "@poppinss/utils": "^7.2.0",
+        "@types/node": "^24.19.5",
+        "prettier": "^3.10.3",
+        "typescript": "^6.0.3",
+        "vitest": "^5.1.2"
+    }
+}
