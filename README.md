@@ -34,6 +34,23 @@ await shiplico.orders.send('1001', { reference: 'CMD-1001' });
 
 The container also gives the class `Shiplico` of the SDK. The [SDK](https://github.com/Shiplico/shiplico-sdk-typescript) describes each call.
 
+### Pickup points
+
+When the buyer chose a service with a pickup point, your page can show the points near their address. The weight is in grams.
+
+```ts
+router.get('/pickup-points', ({ request }) =>
+    shiplico.pickupPoints.list({
+        deliveryMode: 'Pickup point',
+        country: 'FR',
+        postalCode: request.input('postalCode'),
+        weight: 1600,
+    }),
+);
+```
+
+Save the choice of the buyer, then send its `id` and its `network` in the fields `pickupPoint` and `pickupNetwork` of the order. The delivery mode is the one of your shop. A delivery rule in Shiplico must link it to a service with a pickup point.
+
 ## Webhooks
 
 The package adds the route `/shiplico/webhook`. In Shiplico, open **Webhooks** and add the address `https://<your application>/shiplico/webhook`. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`. Without the secret, every message is refused.
