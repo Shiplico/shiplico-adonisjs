@@ -24,3 +24,13 @@ The second command creates `config/shiplico.ts`, adds the provider and declares 
 
 Create a key under **API keys** in Shiplico. Keep it on your server: it opens the whole shop. Put it in `SHIPLICO_KEY`.
 
+## Calls to the API
+
+```ts
+import shiplico from '@shiplico/adonisjs/services/main';
+
+await shiplico.orders.send('1001', { reference: 'CMD-1001' });
+```
+
+The container also gives the class `Shiplico` of the SDK. The [SDK](https://github.com/Shiplico/shiplico-sdk-typescript) describes each call.
+
