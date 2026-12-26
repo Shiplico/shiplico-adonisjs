@@ -7,3 +7,9 @@ This package gives the client of the [Shiplico TypeScript SDK](https://github.co
 
 The API cannot create a label: a person confirms each batch in Shiplico.
 
+## Requirements
+
+- AdonisJS 7
+- Node.js 24 or later
+- A Shiplico plan that includes the API: Pro, Business or Scale
+
