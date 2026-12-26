@@ -1,5 +1,5 @@
 import type { ApplicationService } from '@adonisjs/core/types';
-import { Shiplico } from '@shiplico/sdk';
+import { DeliveryModeCache, Shiplico } from '@shiplico/sdk';
 
 import type { ShiplicoConfig } from '../src/types.js';
 import { WebhookHandler } from '../src/webhook_handler.js';
@@ -13,6 +13,10 @@ export default class ShiplicoProvider {
 
             return new Shiplico(options);
         });
+        this.app.container.singleton(
+            DeliveryModeCache,
+            async (resolver) => new DeliveryModeCache(await resolver.make(Shiplico)),
+        );
     }
 
     async boot(): Promise<void> {
@@ -22,7 +26,12 @@ export default class ShiplicoProvider {
         }
 
         const router = await this.app.container.make('router');
-        const handler = new WebhookHandler(await this.app.container.make('emitter'), secret, store);
+        const handler = new WebhookHandler(
+            await this.app.container.make('emitter'),
+            () => this.app.container.make(DeliveryModeCache),
+            secret,
+            store,
+        );
         router.post(path, (context) => handler.handle(context)).as('shiplico.webhook');
     }
 

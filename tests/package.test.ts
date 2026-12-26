@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 
 import { IgnitorFactory } from '@adonisjs/core/factories';
 import type { ApplicationService } from '@adonisjs/core/types';
-import { Shiplico } from '@shiplico/sdk';
+import { DeliveryModeCache, Shiplico } from '@shiplico/sdk';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { type ShiplicoConfig, defineConfig } from '../index.js';
@@ -44,9 +44,12 @@ async function start(config: ShiplicoConfig = {}) {
     return app.container.make('emitter');
 }
 
-async function receive({ id = 'msg_1', secret = SECRET } = {}) {
-    const body =
-        '{"type":"label.created","timestamp":"2026-12-25T09:30:00+00:00","data":{"trackingNumber":"6A123"}}';
+async function receive({ id = 'msg_1', type = 'label.created', secret = SECRET } = {}) {
+    const body = JSON.stringify({
+        type,
+        timestamp: '2026-12-25T09:30:00+00:00',
+        data: { trackingNumber: '6A123' },
+    });
     const time = Math.floor(Date.now() / 1000);
     const key = Buffer.from(secret.slice(6), 'base64');
     const response = await fetch(
@@ -88,6 +91,19 @@ test('a message reaches the listeners once', async () => {
 
     await receive({ id: 'msg_2' });
     expect(calls).toHaveLength(4);
+});
+
+test('a message refreshes the delivery modes', async () => {
+    const send = vi.fn<typeof fetch>(async () => Response.json({ member: [], totalItems: 0 }));
+    await start({ fetch: send });
+    const modes = await app.container.make(DeliveryModeCache);
+
+    await modes.list();
+    await modes.list();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    expect(await receive({ type: 'delivery_modes.updated' })).toBe(204);
+    expect(send).toHaveBeenCalledTimes(2);
 });
 
 test('a message comes back after a failure', async () => {
