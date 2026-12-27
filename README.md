@@ -111,8 +111,6 @@ The types are `label.created`, `label.refused`, `label.cancelled`, `return.creat
 
 Shiplico waits 5 seconds for the answer, so put long work in a queue. When a listener fails, the answer is an error and Shiplico sends the message again, for almost six hours. After a success, a repeat of the message is ignored for one day.
 
-When `simulated` is `true` in the data, the label is a specimen: do not send its number to the buyer.
-
 If your application calls `emitter.onError()`, AdonisJS gives the errors of the listeners to that function. Shiplico then sees a success and does not send the message again.
 
 The memory of the process keeps the messages by default. If your application has several processes, give a store that they share:
